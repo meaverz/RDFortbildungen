@@ -1,0 +1,19 @@
+{
+  "name": "RD-Fortbildung – Fortbildungsnachweis Rettungsdienst",
+  "short_name": "RD-Fortbildung",
+  "description": "Jährliche Fortbildungsstunden und Zertifikate im Rettungsdienst erfassen. Alle Daten bleiben auf dem Gerät.",
+  "lang": "de",
+  "id": "./",
+  "start_url": "./#fortbildungen",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#d42a1a",
+  "theme_color": "#d42a1a",
+  "categories": ["medical", "education", "productivity"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

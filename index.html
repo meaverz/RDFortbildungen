@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RD-Fortbildung</title>
+<meta name="description" content="Fortbildungsnachweis für den Rettungsdienst: jährliche Fortbildungsstunden und Zertifikate erfassen. Alle Daten bleiben auf dem Gerät.">
+<meta name="theme-color" content="#d42a1a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="RD-Fortbildung">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <div class="top">
+   <div><h1>Fortbildungsnachweis</h1><p class="sub">Jährliche Pflichtfortbildung im Rettungsdienst</p></div>
+   <label class="ysel" for="hJahr">Jahr <select id="hJahr"></select></label>
+  </div>
+  <div class="pass" aria-label="Jahresübersicht">
+   <img class="badge" src="icons/icon.svg" alt="" width="64" height="64">
+   <div>
+    <div class="passname" id="pName">Name noch nicht eingetragen</div>
+    <div class="passmeta" id="pMeta">Qualifikation und Wache in den Einstellungen eintragen</div>
+    <div class="prog">
+     <div class="big"><b id="pStd">0</b><span id="pSoll">von 30 Stunden</span></div>
+     <div class="pbar" role="progressbar" aria-label="Fortschritt Pflichtstunden" id="pBar" aria-valuemin="0"><i id="pFill"></i></div>
+     <div class="pscale"><span>0</span><span id="pScaleEnd">30 Std Soll</span></div>
+     <div class="fern" id="pFern" hidden></div>
+    </div>
+    <div class="stats">
+     <div class="stat"><b id="sCount">0</b><span>Fortbildungen</span></div>
+     <div class="stat"><b id="sOpen">30</b><span>Stunden noch offen</span></div>
+     <div class="stat"><b id="sZert">0/0</b><span>Zertifikate hinterlegt</span></div>
+     <div class="stat"><b id="sTage">–</b><span>Tage bis Jahresende</span></div>
+    </div>
+    <div class="checks" id="checks"></div>
+   </div>
+  </div>
+ </div>
+</header>
+<nav><div class="wrap">
+ <a href="#fortbildungen" data-v="fortbildungen">Fortbildungen</a>
+ <a href="#auswertung" data-v="auswertung">Auswertung</a>
+ <a href="#einstellungen" data-v="einstellungen">Einstellungen</a>
+ <a href="#export" data-v="export">Export &amp; Sicherung</a>
+</div></nav>
+<main class="wrap">
+ <div class="note" id="status" hidden></div>
+
+ <section id="v-fortbildungen">
+  <h2>Fortbildungen</h2>
+  <div class="filters">
+   <input id="fSearch" type="search" placeholder="Suche nach Thema, Veranstalter, Ort" aria-label="Suche">
+   <select id="fKat" aria-label="Kategorie filtern"></select>
+   <select id="fZert" aria-label="Zertifikat filtern"><option value="">Alle Einträge</option><option value="ohne">Ohne Zertifikat</option><option value="mit">Mit Zertifikat</option></select>
+  </div>
+  <p class="help" id="listHint"></p>
+  <div class="list" id="list"></div>
+ </section>
+
+ <section id="v-neu" hidden>
+  <h2 id="formTitle">Neue Fortbildung</h2>
+  <form id="form" novalidate>
+   <div class="grid">
+    <div class="full"><label for="iTitel">Thema / Titel</label><input id="iTitel" list="dlTitel" placeholder="z. B. Reanimation nach ERC-Leitlinien" required><datalist id="dlTitel"></datalist></div>
+    <div><label for="iDatum">Datum</label><input id="iDatum" type="date" required></div>
+    <div><label for="iBis">Bis (bei mehrtägig, optional)</label><input id="iBis" type="date"></div>
+    <div><label for="iUmfang">Umfang</label><div class="unit"><input id="iUmfang" type="text" inputmode="decimal" placeholder="z. B. 8" required><select id="iEinheit" aria-label="Einheit"><option value="Std">Stunden</option><option value="UE">UE</option></select></div><div class="help" id="umfHelp"></div></div>
+    <div><label for="iKat">Kategorie</label><input id="iKat" list="dlKat" placeholder="z. B. Reanimation" required><datalist id="dlKat"></datalist></div>
+    <div><label for="iForm">Form</label><select id="iForm"><option>Präsenz</option><option value="Fern synchron">Fernunterricht synchron (live online)</option><option value="Fern asynchron">Fernunterricht asynchron (E-Learning)</option><option>Hospitation</option><option>Kongress / Tagung</option></select><div class="help" id="fernHelp"></div></div>
+    <div><label for="iAnb">Veranstalter (optional)</label><input id="iAnb" list="dlAnb" placeholder="z. B. Rettungsdienstschule"><datalist id="dlAnb"></datalist></div>
+    <div><label for="iOrt">Ort (optional)</label><input id="iOrt" list="dlOrt" placeholder="z. B. Rettungswache Nord"><datalist id="dlOrt"></datalist></div>
+    <div class="full"><label>Zertifikat / Teilnahmebescheinigung</label>
+     <div class="drop" id="drop">
+      <div class="zlist" id="fZlist"></div>
+      <div class="row"><button type="button" id="zPick">Foto oder PDF hinzufügen</button><span class="help">Foto direkt mit der Kamera aufnehmen oder Datei wählen. Mehrere Dateien möglich.</span></div>
+     </div>
+     <input type="file" id="zFile" accept="application/pdf,image/*" multiple hidden>
+    </div>
+    <div class="full"><label for="iNotiz">Bemerkung (optional)</label><textarea id="iNotiz" placeholder="z. B. Referent, Inhalte, Fortbildungsnummer"></textarea></div>
+   </div>
+   <div class="err" id="formErr"></div>
+   <div class="row" style="margin-top:16px"><button class="pri" type="submit" id="btnSave">Speichern</button><button type="button" id="btnCancel">Abbrechen</button></div>
+  </form>
+ </section>
+
+ <section id="v-auswertung" hidden>
+  <h2>Auswertung</h2>
+  <h3>Angerechnete Stunden pro Jahr</h3><p class="help">Der Strich markiert die Pflichtstunden. Fernunterricht ist nur bis zur Obergrenze eingerechnet.</p><div class="sums" id="aJahr"></div>
+  <h3 id="aFernH">Präsenz und Fernunterricht</h3><div class="sums" id="aFern"></div><p class="help" id="aFernT"></p>
+  <h3 id="aKatH">Stunden pro Kategorie</h3><div class="sums" id="aKat"></div>
+  <h3 id="aMonH">Stunden pro Monat</h3><div class="sums" id="aMon"></div>
+ </section>
+
+ <section id="v-export" hidden>
+  <h2>Export</h2>
+  <div class="grid"><div><label for="xJahr">Zeitraum</label><select id="xJahr"></select></div></div>
+  <div class="xsum" id="xSum"></div>
+  <div class="row"><button class="pri" id="btnPdf">PDF-Nachweis erstellen</button><button id="btnCsv">CSV speichern</button></div>
+  <p class="help">PDF: Nachweis mit deinen Daten, angerechneten Stunden und allen Fortbildungen des Zeitraums, z. B. für Wachenleitung oder ÄLRD. CSV: Tabelle für Excel.</p>
+
+  <h2 style="margin-top:36px">Datensicherung</h2>
+  <p>Alle Daten liegen nur auf diesem Gerät. Wird die App gelöscht, der Browserspeicher geleert oder das Handy getauscht, sind sie weg. Erstelle deshalb regelmäßig eine Sicherung und lege sie z. B. in deiner Cloud oder auf dem PC ab. Die Sicherung enthält alle Einträge, Einstellungen und Zertifikate.</p>
+  <div class="xsum" id="bSum"></div>
+  <div class="row"><button class="pri" id="btnBackup">Sicherung erstellen</button><button id="btnRestore">Sicherung einspielen</button></div>
+  <input type="file" id="rFile" accept=".json,application/json" hidden>
+  <p class="help">Beim Einspielen werden Einträge ergänzt. Gibt es einen Eintrag schon, wird er durch die Version aus der Sicherung ersetzt.</p>
+ </section>
+
+ <section id="v-einstellungen" hidden>
+  <h2>Einstellungen</h2>
+  <h3>Meine Daten</h3>
+  <div class="grid">
+   <div class="full"><label for="sName">Name</label><input id="sName" autocomplete="name"></div>
+   <div><label for="sQuali">Qualifikation</label><input id="sQuali" list="dlQuali" placeholder="z. B. Notfallsanitäter/in"><datalist id="dlQuali"><option value="Notfallsanitäter/in"><option value="Rettungsassistent/in"><option value="Rettungssanitäter/in"><option value="Rettungshelfer/in"><option value="Notarzt/Notärztin"></datalist></div>
+   <div><label for="sWache">Arbeitgeber / Wache</label><input id="sWache" placeholder="z. B. Rettungswache Mitte"></div>
+   <div><label for="sSoll">Pflichtstunden pro Jahr</label><input id="sSoll" type="text" inputmode="decimal"></div>
+   <div><label for="sUE">Länge einer UE</label><select id="sUE"><option value="45">45 Minuten</option><option value="60">60 Minuten</option></select></div>
+   <div><label for="sFern">Fernunterricht: max. anrechenbar (Std/Jahr)</label><input id="sFern" type="text" inputmode="decimal"><div class="help">0 = keine Begrenzung</div></div>
+   <div><label for="sSync">davon mind. synchron (Std)</label><input id="sSync" type="text" inputmode="decimal"></div>
+  </div>
+  <p class="help">Fernunterricht wird pro Jahr nur bis zur Obergrenze angerechnet (Standard 10 Std). Davon müssen mindestens die eingestellten Stunden synchron, also live online, stattfinden (Standard 2,5 Std). Asynchrones E-Learning zählt deshalb höchstens bis zur Differenz (Standard 7,5 Std). Präsenz, Hospitation und Kongresse sind nicht begrenzt. Wie viele Pflichtstunden gelten, regelt dein Bundesland bzw. Arbeitgeber.</p>
+  <div class="row" style="margin-top:10px"><button class="pri" id="btnProfil">Meine Daten speichern</button></div>
+
+  <h3>Kategorien</h3>
+  <p class="help">Diese Vorschläge erscheinen beim Erfassen im Feld „Kategorie“. Du kannst dort auch etwas Neues eintippen.</p>
+  <div id="kList"></div>
+  <form id="kForm" class="row" style="margin-top:12px" novalidate><input id="kNew" placeholder="Neue Kategorie, z. B. Kindernotfälle" style="flex:1 1 220px"><button class="pri" type="submit">Hinzufügen</button></form>
+
+  <h3>App installieren</h3>
+  <div id="install"></div>
+  <h3>Speicher</h3>
+  <p class="help" id="storeInfo">–</p>
+ </section>
+</main>
+
+<button id="btnNew" class="fab" aria-label="Neue Fortbildung anlegen" title="Neue Fortbildung"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M12 4v16M4 12h16" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+<input type="file" id="qFile" accept="application/pdf,image/*" multiple hidden>
+<div id="toast" hidden role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Rückgängig</button></div>
+<dialog id="dlg"><p id="dlgMsg"></p><div class="row end"><button id="dlgNo">Abbrechen</button><button class="pri" id="dlgYes">Löschen</button></div></dialog>
+<dialog id="viewer" class="viewer"><div class="vhead"><b id="vName"></b><button id="vClose" aria-label="Schließen">Schließen</button></div><div id="vBody" class="vbody"></div><div class="row end"><button id="vShare">Teilen / Speichern</button></div></dialog>
+
+<script src="app.js"></script>
+</body>
+</html>
