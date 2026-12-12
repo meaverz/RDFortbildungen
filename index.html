@@ -29,12 +29,13 @@
     <div class="passmeta" id="pMeta">Qualifikation und Wache in den Einstellungen eintragen</div>
     <div class="prog">
      <div class="big"><b id="pStd">0</b><span id="pSoll">von 30 Stunden</span></div>
-     <div class="pbar" role="progressbar" aria-label="Fortschritt Pflichtstunden" id="pBar" aria-valuemin="0"><i id="pFill"></i></div>
+     <div class="pbar" role="progressbar" aria-label="Fortschritt Pflichtstunden" id="pBar" aria-valuemin="0"><i id="pFill"></i><em id="pPlan"></em></div>
      <div class="pscale"><span>0</span><span id="pScaleEnd">30 Std Soll</span></div>
+     <div class="leg" id="pLeg"></div>
      <div class="fern" id="pFern" hidden></div>
     </div>
     <div class="stats">
-     <div class="stat"><b id="sCount">0</b><span>Fortbildungen</span></div>
+     <div class="stat"><b id="sCount">0</b><span id="sCountL">Fortbildungen</span></div>
      <div class="stat"><b id="sOpen">30</b><span>Stunden noch offen</span></div>
      <div class="stat"><b id="sZert">0/0</b><span>Zertifikate hinterlegt</span></div>
      <div class="stat"><b id="sTage">–</b><span>Tage bis Jahresende</span></div>
@@ -58,7 +59,7 @@
   <div class="filters">
    <input id="fSearch" type="search" placeholder="Suche nach Thema, Veranstalter, Ort" aria-label="Suche">
    <select id="fKat" aria-label="Kategorie filtern"></select>
-   <select id="fZert" aria-label="Zertifikat filtern"><option value="">Alle Einträge</option><option value="ohne">Ohne Zertifikat</option><option value="mit">Mit Zertifikat</option></select>
+   <select id="fZert" aria-label="Zertifikat filtern"><option value="">Alle Einträge</option><option value="ohne">Ohne Zertifikat</option><option value="mit">Mit Zertifikat</option><option value="plan">Geplant</option></select>
   </div>
   <p class="help" id="listHint"></p>
   <div class="list" id="list"></div>
@@ -79,7 +80,7 @@
     <div class="full"><label>Zertifikat / Teilnahmebescheinigung</label>
      <div class="drop" id="drop">
       <div class="zlist" id="fZlist"></div>
-      <div class="row"><button type="button" id="zPick">Foto oder PDF hinzufügen</button><span class="help">Foto direkt mit der Kamera aufnehmen oder Datei wählen. Mehrere Dateien möglich.</span></div>
+      <div class="row"><button type="button" id="zPick">Foto oder PDF hinzufügen</button><span class="help" id="zHelp">Foto direkt mit der Kamera aufnehmen oder Datei wählen. Mehrere Dateien möglich.</span></div>
      </div>
      <input type="file" id="zFile" accept="application/pdf,image/*" multiple hidden>
     </div>
@@ -103,7 +104,7 @@
   <div class="grid"><div><label for="xJahr">Zeitraum</label><select id="xJahr"></select></div></div>
   <div class="xsum" id="xSum"></div>
   <div class="row"><button class="pri" id="btnPdf">PDF-Nachweis erstellen</button><button id="btnCsv">CSV speichern</button></div>
-  <p class="help">PDF: Nachweis mit deinen Daten, angerechneten Stunden und allen Fortbildungen des Zeitraums, z. B. für Wachenleitung oder ÄLRD. CSV: Tabelle für Excel.</p>
+  <p class="help">PDF: Nachweis mit deinen Daten, angerechneten Stunden und allen abgeleisteten Fortbildungen des Zeitraums (geplante Termine nur als Hinweis), z. B. für Wachenleitung oder ÄLRD. CSV: Tabelle für Excel, mit Status „abgeleistet“ oder „geplant“.</p>
 
   <h2 style="margin-top:36px">Datensicherung</h2>
   <p>Alle Daten liegen nur auf diesem Gerät. Wird die App gelöscht, der Browserspeicher geleert oder das Handy getauscht, sind sie weg. Erstelle deshalb regelmäßig eine Sicherung und lege sie z. B. in deiner Cloud oder auf dem PC ab. Die Sicherung enthält alle Einträge, Einstellungen und Zertifikate.</p>
