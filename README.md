@@ -1,72 +1,163 @@
-# RD-Fortbildung – Fortbildungsnachweis Rettungsdienst
+# RD-Fortbildung
 
-Eine kleine App, mit der Rettungsdienstpersonal die jährlichen Pflichtfortbildungen erfasst:
+**Dein Fortbildungsnachweis für den Rettungsdienst – kostenlos, ohne Anmeldung, direkt auf dem Handy.**
 
-- **Jahresübersicht:** angerechnete Stunden gegenüber den Pflichtstunden (Standard 30 Std), offene Stunden, Tage bis Jahresende
-- **Zertifikate:** zu jeder Fortbildung ein oder mehrere Fotos/PDFs hinterlegen, mit Hinweis „X Fortbildungen ohne Zertifikat“
-- **Fernunterricht:** wird nur bis zur Obergrenze angerechnet (Standard max. 10 Std/Jahr, davon mind. 2,5 Std synchron). Beide Werte sind einstellbar.
-- **Geplante Termine:** Fortbildungen mit Datum in der Zukunft erscheinen schraffiert im Fortschrittsbalken als „geplant“, zählen aber noch nicht als abgeleistet. Ein Zertifikat kann erst ab dem Fortbildungstag hochgeladen werden.
-- **Stunden oder UE:** Unterrichtseinheiten (45 oder 60 Min.) werden umgerechnet
-- **Auswertung:** pro Jahr, Kategorie, Monat sowie Präsenz und Fernunterricht
-- **Export:** PDF-Nachweis mit Unterschriftszeile und CSV für Excel
-- **Datensicherung:** alles (auch Zertifikate) in einer Datei sichern und auf einem neuen Gerät wieder einspielen
+👉 **App öffnen:** https://meaverz.github.io/RDFortbildungen/
 
-**Alle Daten bleiben auf dem Gerät.** Es gibt keinen Server, kein Konto und kein Tracking. Die App ist eine *Progressive Web App (PWA)*: Sie läuft auf Android, iPhone/iPad und im Desktop-Browser, lässt sich auf dem Startbildschirm installieren und funktioniert danach auch ohne Internet.
+Mit RD-Fortbildung behältst du deine jährlichen Pflichtfortbildungen im Blick: Du trägst jede Fortbildung ein, hängst das Zertifikat als Foto oder PDF an und siehst auf einen Blick, wie viele Stunden dir in diesem Jahr noch fehlen.
 
 ---
 
-## Auf GitHub veröffentlichen (GitHub Pages)
+## Das kann die App
 
-1. Auf GitHub ein neues Repository anlegen, z. B. `rd-fortbildung` (öffentlich, sonst braucht GitHub Pages ein kostenpflichtiges Konto).
-2. Alle Dateien dieses Ordners hochladen:
-   - im Browser: im Repository **Add file → Upload files**, den Inhalt des Ordners hineinziehen (auch die Ordner `icons` und `vendor`), dann **Commit changes**
-   - oder mit Git:
-     ```bash
-     git remote add origin https://github.com/DEIN-NAME/rd-fortbildung.git
-     git push -u origin main
-     ```
-3. Im Repository **Settings → Pages** öffnen. Unter *Build and deployment* bei **Source** „Deploy from a branch“ wählen, Branch **main** und Ordner **/ (root)**, dann **Save**.
-4. Nach ein bis zwei Minuten ist die App erreichbar unter
-   `https://DEIN-NAME.github.io/rd-fortbildung/`
+- **Jahresübersicht:** Wie viele Stunden hast du schon, wie viele fehlen noch bis zu deinen Pflichtstunden?
+- **Zertifikate:** Zu jeder Fortbildung ein Foto oder PDF der Teilnahmebescheinigung speichern. Die App zeigt dir, wo noch ein Zertifikat fehlt.
+- **Geplante Termine:** Trag Fortbildungen schon vorher ein. Sie erscheinen schraffiert im Fortschrittsbalken, damit du siehst, ob du mit deinen Terminen dein Soll erreichst.
+- **Fernunterricht:** Online-Fortbildungen werden nur bis zur erlaubten Obergrenze angerechnet. Das rechnet die App automatisch.
+- **Stunden oder UE:** Du kannst den Umfang in Stunden oder in Unterrichtseinheiten (UE) eintragen.
+- **Nachweis als PDF:** Ein sauberer Nachweis mit Unterschriftszeile, z. B. für Wachenleitung oder Ärztliche Leitung Rettungsdienst (ÄLRD).
+- **Funktioniert offline:** Einmal installiert, läuft die App auch ohne Internet.
 
-## Auf dem Handy installieren
+---
 
-**Android (Chrome):** Adresse öffnen → Drei-Punkte-Menü → **App installieren** bzw. **Zum Startbildschirm hinzufügen**. Alternativ in der App unter *Einstellungen → App installieren* auf den Knopf tippen.
+## Installieren
 
-**iPhone / iPad (Safari):** Adresse in **Safari** öffnen → **Teilen** (Quadrat mit Pfeil) → **Zum Home-Bildschirm** → *Hinzufügen*.
+Die App läuft im Browser. Damit sie wie eine richtige App mit eigenem Symbol auf deinem Startbildschirm liegt, installierst du sie einmalig:
 
-> **Wichtig für iPhone:** Die App immer über das Symbol auf dem Home-Bildschirm öffnen. Safari löscht Daten von Webseiten, die man nur im Browser-Tab nutzt, nach einiger Zeit ohne Besuch. Installierte Apps auf dem Home-Bildschirm sind davon ausgenommen.
+### iPhone und iPad
 
-## Datensicherung
+1. Den Link oben in **Safari** öffnen (nicht in Chrome oder einer anderen App).
+2. Unten auf **Teilen** tippen (das Quadrat mit dem Pfeil nach oben).
+3. **Zum Home-Bildschirm** wählen und auf **Hinzufügen** tippen.
 
-Weil alles nur auf dem Gerät liegt, gehen die Daten verloren, wenn die App gelöscht, der Browser-Speicher geleert oder das Handy getauscht wird. Unter **Export & Sicherung → Sicherung erstellen** entsteht eine `.json`-Datei mit allen Einträgen, Einstellungen und Zertifikaten. Diese z. B. in iCloud, Google Drive oder auf dem PC ablegen. Auf einem neuen Gerät mit **Sicherung einspielen** zurückholen. Die App erinnert nach 60 Tagen ohne Sicherung.
+> ⚠️ **Wichtig:** Öffne die App danach immer über das Symbol auf dem Home-Bildschirm. Wenn du sie nur im Safari-Tab benutzt, kann das iPhone deine Daten nach einiger Zeit ohne Nutzung löschen.
 
-## Updates veröffentlichen
+### Android
 
-Nach einer Änderung an den Dateien in `sw.js` die Zeile `const VERSION = '...'` hochzählen (z. B. `v1.0.1`) und hochladen. Die installierte App meldet dann „Neue Version verfügbar – Neu laden“. Die gespeicherten Daten bleiben erhalten.
+1. Den Link oben in **Chrome** öffnen.
+2. Oben rechts auf die **drei Punkte** tippen.
+3. **App installieren** bzw. **Zum Startbildschirm hinzufügen** wählen.
 
-## Lokal ausprobieren
+Alternativ findest du in der App unter **Einstellungen → App installieren** einen Knopf dafür.
 
-Service Worker brauchen `http://localhost` oder `https://`. Im Projektordner z. B.:
+### Computer
 
-```bash
-python3 -m http.server 8000
-```
+Die App funktioniert auch am PC oder Mac in Chrome, Edge oder Safari. In Chrome und Edge kannst du sie über das Installieren-Symbol in der Adressleiste ebenfalls als App anlegen.
 
-und dann `http://localhost:8000` öffnen.
+---
 
-## Aufbau
+## Erste Schritte
 
-| Datei | Inhalt |
+1. **Einstellungen öffnen** und deinen Namen, deine Qualifikation und deine Wache eintragen.
+2. **Pflichtstunden prüfen:** Voreingestellt sind 30 Stunden pro Jahr. Wie viele es bei dir sind, regelt dein Bundesland bzw. dein Arbeitgeber – bitte anpassen, falls nötig.
+3. **Auf Speichern tippen.** Fertig!
+
+## Eine Fortbildung eintragen
+
+1. Auf den roten **+**-Knopf unten rechts tippen.
+2. Thema, Datum, Umfang (Stunden oder UE), Kategorie und Form (z. B. Präsenz oder Fernunterricht) eintragen.
+3. Unter **Zertifikat** ein Foto machen oder ein PDF auswählen. Du kannst auch mehrere Dateien anhängen, z. B. Vorder- und Rückseite.
+4. **Speichern.**
+
+**Tipps:**
+- Mit **Als Vorlage** legst du eine ähnliche Fortbildung schnell erneut an (z. B. die jährliche Reanimationsschulung).
+- Hast du das Zertifikat erst später, tippe in der Liste bei der Fortbildung auf **Jetzt hinzufügen**.
+- Ein Tipp auf ein Zertifikat öffnet es. Über **Teilen / Speichern** kannst du es z. B. per Mail verschicken.
+
+## Geplante Fortbildungen
+
+Liegt das Datum in der Zukunft, speichert die App die Fortbildung als **geplant**:
+
+- Im Fortschrittsbalken erscheint sie **schraffiert** – so siehst du, ob du mit deinen geplanten Terminen auf deine Pflichtstunden kommst.
+- Sie zählt noch **nicht** zu den abgeleisteten Stunden.
+- Ein Zertifikat kannst du erst **ab dem Tag der Fortbildung** hochladen.
+- Ist der Termin vorbei, zählt die Fortbildung automatisch als abgeleistet, und die App erinnert dich ans Zertifikat.
+
+## Fernunterricht
+
+Viele Regelungen rechnen Online-Fortbildungen nur begrenzt an. Voreingestellt ist:
+
+- höchstens **10 Stunden Fernunterricht pro Jahr**,
+- davon mindestens **2,5 Stunden synchron**, also live online (z. B. ein Webinar mit Referent).
+
+Reines E-Learning zum Selbstlernen (asynchron) zählt deshalb höchstens 7,5 Stunden. Präsenzfortbildungen, Hospitationen und Kongresse sind nicht begrenzt. Gelten bei dir andere Werte, kannst du sie unter **Einstellungen** ändern.
+
+Wähle beim Eintragen unter **Form** deshalb immer, ob es **synchron (live online)** oder **asynchron (E-Learning)** war.
+
+## Die Übersicht verstehen
+
+Oben in der roten Karte siehst du für das gewählte Jahr:
+
+| Anzeige | Bedeutung |
 |---|---|
-| `index.html` | Oberfläche |
-| `app.css` | Gestaltung (hell und dunkel) |
-| `app.js` | Logik, Speicher (IndexedDB), PDF, Sicherung |
-| `sw.js` | Offline-Zwischenspeicher |
-| `manifest.webmanifest` | Name, Symbol, Farben für die Installation |
-| `icons/` | App-Symbole |
-| `vendor/` | jsPDF und jsPDF-AutoTable (MIT-Lizenz), Schrift Barlow (SIL Open Font License) |
+| Große Zahl & Balken | Abgeleistete und angerechnete Stunden. Grün, sobald dein Soll erfüllt ist. |
+| Schraffierter Teil | Geplante Termine, die noch kommen |
+| Zertifikate hinterlegt | z. B. „4/5“ – bei einer Fortbildung fehlt noch das Zertifikat |
+| Rote / gelbe Hinweise | Was noch zu tun ist. Ein Tipp darauf zeigt die passenden Einträge. |
+
+Über das Feld **Jahr** oben kannst du dir frühere Jahre anschauen.
+
+## Nachweis erstellen
+
+Unter **Export & Sicherung**:
+
+- **PDF-Nachweis erstellen:** Übersicht mit allen abgeleisteten Fortbildungen des gewählten Jahres und Unterschriftszeile.
+- **CSV speichern:** Tabelle zum Öffnen in Excel.
+
+---
+
+## Deine Daten
+
+**Alle Daten bleiben ausschließlich auf deinem Gerät.** Es gibt kein Konto, keinen Server und kein Tracking. Niemand außer dir kann deine Einträge oder Zertifikate sehen.
+
+Das heißt aber auch: **Du bist selbst für die Sicherung verantwortlich.** Deine Daten sind weg, wenn
+
+- du die App bzw. die Browserdaten löschst,
+- du ein neues Handy bekommst,
+- dein Handy verloren geht oder kaputt ist.
+
+### Datensicherung – bitte regelmäßig machen!
+
+1. **Export & Sicherung → Sicherung erstellen** antippen.
+2. Die Datei an einem sicheren Ort speichern, z. B. in iCloud Drive, Google Drive oder per Mail an dich selbst.
+
+Die Sicherung enthält alles: Einträge, Einstellungen und Zertifikate. Die App erinnert dich, wenn deine letzte Sicherung länger als 60 Tage her ist.
+
+### Umzug auf ein neues Handy
+
+1. Auf dem alten Handy eine Sicherung erstellen.
+2. Auf dem neuen Handy die App installieren.
+3. **Export & Sicherung → Sicherung einspielen** und die Sicherungsdatei auswählen.
+
+---
+
+## Updates
+
+Die App aktualisiert sich von selbst. Gibt es eine neue Version, erscheint unten der Hinweis **„Neue Version verfügbar – Neu laden“**. Einfach antippen – deine Daten bleiben dabei erhalten.
+
+## Häufige Fragen
+
+**Kostet die App etwas?**
+Nein, sie ist kostenlos und werbefrei.
+
+**Brauche ich Internet?**
+Nur beim ersten Öffnen und für Updates. Danach funktioniert alles offline.
+
+**Kann ich die App auf mehreren Geräten nutzen?**
+Ja, aber die Geräte gleichen sich nicht automatisch ab. Du kannst deine Daten mit einer Sicherung von einem Gerät auf ein anderes übertragen.
+
+**Ich finde die App nicht mehr / meine Daten sind weg.**
+Wurden die Browserdaten gelöscht, lassen sich die Einträge nur aus einer Sicherung wiederherstellen. Deshalb regelmäßig sichern!
+
+**Wird mein Zertifikat beim Fotografieren verkleinert?**
+Große Fotos werden automatisch verkleinert, damit sie weniger Speicher brauchen. Sie bleiben gut lesbar.
+
+---
 
 ## Hinweis
 
-Die Anrechnungsregeln (Pflichtstunden, Fernunterricht) unterscheiden sich je nach Bundesland und Arbeitgeber. Bitte die Werte in den Einstellungen prüfen. Die App ersetzt keine offizielle Bescheinigung.
+Die Regeln zu Pflichtstunden und Fernunterricht unterscheiden sich je nach Bundesland und Arbeitgeber. Bitte prüfe die Werte in den Einstellungen. Die App ist eine Hilfe zur eigenen Übersicht und ersetzt keine offizielle Bescheinigung.
+
+## Lizenzen
+
+Die App nutzt [jsPDF](https://github.com/parallax/jsPDF) und [jsPDF-AutoTable](https://github.com/simonbengtsson/jsPDF-AutoTable) (MIT-Lizenz) sowie die Schrift [Barlow](https://github.com/jpt/barlow) (SIL Open Font License). Die Lizenztexte liegen im Ordner `vendor`.
