@@ -56,13 +56,14 @@ Die App funktioniert auch am PC oder Mac in Chrome, Edge oder Safari. In Chrome 
 
 1. Auf den roten **+**-Knopf unten rechts tippen.
 2. Thema, Datum, Umfang (Stunden oder UE), Kategorie und Form (z. B. Präsenz oder Fernunterricht) eintragen.
-3. Unter **Zertifikat** ein Foto machen oder ein PDF auswählen. Du kannst auch mehrere Dateien anhängen, z. B. Vorder- und Rückseite.
+3. Unter **Zertifikat** auf **Foto / Bild** tippen (Kamera oder Galerie) oder auf **PDF-Datei** (z. B. eine Bescheinigung aus deinen Mails, Downloads oder deiner Cloud). Du kannst auch mehrere Dateien anhängen, z. B. Vorder- und Rückseite.
 4. **Speichern.**
 
 **Tipps:**
 - Mit **Als Vorlage** legst du eine ähnliche Fortbildung schnell erneut an (z. B. die jährliche Reanimationsschulung).
-- Hast du das Zertifikat erst später, tippe in der Liste bei der Fortbildung auf **Jetzt hinzufügen**.
-- Ein Tipp auf ein Zertifikat öffnet es. Über **Teilen / Speichern** kannst du es z. B. per Mail verschicken.
+- Hast du das Zertifikat erst später, tippe in der Liste bei der Fortbildung auf **Foto / Bild** oder **PDF**.
+- Ein PDF aus einer Mail speicherst du am besten zuerst in deinen Dateien (iPhone: „In Dateien sichern“, Android: „Herunterladen“). Danach findest du es über **PDF-Datei**.
+- Ein Tipp auf ein Zertifikat öffnet es direkt in der App, auch PDFs mit mehreren Seiten. Über **Teilen / Speichern** kannst du es z. B. per Mail verschicken.
 
 ## Geplante Fortbildungen
 
@@ -160,4 +161,4 @@ Die Regeln zu Pflichtstunden und Fernunterricht unterscheiden sich je nach Bunde
 
 ## Lizenzen
 
-Die App nutzt [jsPDF](https://github.com/parallax/jsPDF) und [jsPDF-AutoTable](https://github.com/simonbengtsson/jsPDF-AutoTable) (MIT-Lizenz) sowie die Schrift [Barlow](https://github.com/jpt/barlow) (SIL Open Font License). Die Lizenztexte liegen im Ordner `vendor`.
+Die App nutzt [pdf.js](https://github.com/mozilla/pdf.js) (Apache-Lizenz 2.0), [jsPDF](https://github.com/parallax/jsPDF) und [jsPDF-AutoTable](https://github.com/simonbengtsson/jsPDF-AutoTable) (MIT-Lizenz) sowie die Schrift [Barlow](https://github.com/jpt/barlow) (SIL Open Font License). Die Lizenztexte liegen im Ordner `vendor`.
