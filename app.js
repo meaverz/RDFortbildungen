@@ -2,7 +2,7 @@
    Alle Daten bleiben lokal auf dem Gerät (IndexedDB). */
 'use strict';
 {
-const APP_VERSION='1.2.0';
+const APP_VERSION='1.2.1';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
@@ -463,8 +463,14 @@ function ask(msg,yes='Löschen'){return new Promise(r=>{const d=$('dlg');$('dlgM
 
 /* ---------- Offline / Updates ---------- */
 if('serviceWorker' in navigator&&location.protocol!=='file:'){
- navigator.serviceWorker.register('sw.js').then(reg=>{
-  reg.addEventListener('updatefound',()=>{const w=reg.installing;w?.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)toast('Neue Version verfügbar',{label:'Neu laden',keep:true,fn:()=>w.postMessage('skip')})})})}).catch(()=>{});
+ const offer=w=>{if(w&&navigator.serviceWorker.controller)toast('Neue Version verfügbar',{label:'Jetzt aktualisieren',keep:true,fn:()=>w.postMessage('skip')})};
+ navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{
+  if(reg.waiting)offer(reg.waiting);
+  reg.addEventListener('updatefound',()=>{const w=reg.installing;w?.addEventListener('statechange',()=>{if(w.state==='installed')offer(w)})});
+  const check=()=>reg.update().catch(()=>{});
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check()});
+  setInterval(check,60*60*1000);
+ }).catch(()=>{});
  let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded){reloaded=true;location.reload()}});
 }
 
