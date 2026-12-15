@@ -2,7 +2,7 @@
    Alle Daten bleiben lokal auf dem Gerät (IndexedDB). */
 'use strict';
 {
-const APP_VERSION='1.2.1';
+const APP_VERSION='1.3.0';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
@@ -193,8 +193,8 @@ function renderList(){
    ${x.anb||x.ort?`<div class="meta">${esc([x.anb,x.ort].filter(Boolean).join(' · '))}</div>`:''}
    ${x.notiz?`<div class="meta">${esc(x.notiz)}</div>`:''}</div>
    <div class="nums">${num(hrs(x))} Std<small>${pl?'geplant ':''}${x.einheit==='UE'?num(x.umfang)+' UE':''}</small></div>
-   <div class="zs">${pl?`<span class="meta">Noch nicht abgeleistet. Zertifikat ab ${fmtD(endD(x))} hochladen.</span>${z?x.zert.map(f=>zChip(f)).join(''):''}`:z?x.zert.map(f=>zChip(f)).join(''):`<span class="zmiss">Kein Zertifikat hinterlegt</span><button class="link" data-qup="${esc(x.id)}" data-kind="img">Foto / Bild</button><button class="link" data-qup="${esc(x.id)}" data-kind="pdf">PDF</button>`}</div>
-   <div class="act">${z&&!pl?`<button class="link" data-qup="${esc(x.id)}" data-kind="img">+ Foto</button><button class="link" data-qup="${esc(x.id)}" data-kind="pdf">+ PDF</button>`:''}<button class="link" data-edit="${esc(x.id)}">Bearbeiten</button><button class="link" data-copy="${esc(x.id)}">Als Vorlage</button><button class="link" data-del="${esc(x.id)}">Löschen</button></div>
+   <div class="zs">${pl?`<span class="meta">Noch nicht abgeleistet. Zertifikat ab ${fmtD(endD(x))} hochladen.</span>${z?x.zert.map(f=>zChip(f)).join(''):''}`:z?x.zert.map(f=>zChip(f)).join(''):`<span class="zmiss">Kein Zertifikat hinterlegt</span><button class="link" data-qup="${esc(x.id)}" data-kind="pdf">Datei wählen</button><button class="link" data-qup="${esc(x.id)}" data-kind="img">Foto aufnehmen</button>`}</div>
+   <div class="act">${z&&!pl?`<button class="link" data-qup="${esc(x.id)}" data-kind="pdf">+ Datei</button><button class="link" data-qup="${esc(x.id)}" data-kind="img">+ Foto</button>`:''}<button class="link" data-edit="${esc(x.id)}">Bearbeiten</button><button class="link" data-copy="${esc(x.id)}">Als Vorlage</button><button class="link" data-del="${esc(x.id)}">Löschen</button></div>
   </article>`}).join('');
 }
 function renderFilters(){
@@ -305,7 +305,7 @@ function fernHelp(){const f=$('iForm').value;if(f!==FS&&f!==FA){$('fernHelp').te
 ['iUmfang','iEinheit'].forEach(i=>$(i).addEventListener('input',umfHelp));
 ['iForm','iDatum','iUmfang','iEinheit'].forEach(i=>$(i).addEventListener('input',fernHelp));
 function zState(){const b=$('iBis').value,d=$('iDatum').value,end=b&&b>d?b:d,pl=!!end&&end>today();
- $('zPick').disabled=$('zPickPdf').disabled=pl;$('zHelp').textContent=pl?`Geplanter Termin: Das Zertifikat kannst du ab dem ${fmtD(end)} hochladen.`:'Foto mit der Kamera aufnehmen, ein Bild wählen oder ein PDF aus deinen Dateien. Mehrere Dateien möglich.';
+ $('zPick').disabled=$('zPickPdf').disabled=pl;$('zHelp').textContent=pl?`Geplanter Termin: Das Zertifikat kannst du ab dem ${fmtD(end)} hochladen.`:'PDF oder Bild aus deinen Dateien, Downloads oder deiner Cloud wählen – oder das Zertifikat direkt abfotografieren. Mehrere Dateien möglich.';
  $('btnSave').textContent=S.editId?'Änderungen speichern':pl?'Als geplant speichern':'Speichern'}
 ['iDatum','iBis'].forEach(i=>$(i).addEventListener('input',zState));
 function resetForm(tpl){
@@ -463,7 +463,7 @@ function ask(msg,yes='Löschen'){return new Promise(r=>{const d=$('dlg');$('dlgM
 
 /* ---------- Offline / Updates ---------- */
 if('serviceWorker' in navigator&&location.protocol!=='file:'){
- const offer=w=>{if(w&&navigator.serviceWorker.controller)toast('Neue Version verfügbar',{label:'Jetzt aktualisieren',keep:true,fn:()=>w.postMessage('skip')})};
+ const offer=w=>{if(!w||!navigator.serviceWorker.controller)return;if(!S.formOpen){w.postMessage('skip');return}toast('Neue Version verfügbar',{label:'Jetzt aktualisieren',keep:true,fn:()=>w.postMessage('skip')})};
  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{
   if(reg.waiting)offer(reg.waiting);
   reg.addEventListener('updatefound',()=>{const w=reg.installing;w?.addEventListener('statechange',()=>{if(w.state==='installed')offer(w)})});
@@ -471,11 +471,12 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check()});
   setInterval(check,60*60*1000);
  }).catch(()=>{});
- let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded){reloaded=true;location.reload()}});
+ let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded){reloaded=true;ls.set('updated',APP_VERSION);location.reload()}});
 }
 
 /* ---------- Start ---------- */
 if(!location.hash||location.hash==='#neu'){const v=ls.get('view','fortbildungen');history.replaceState(null,'','#'+(v==='neu'?'fortbildungen':v))}
 renderAll();show();load();
+if(ls.get('updated','')){ls.set('updated','');setTimeout(()=>toast('App aktualisiert auf Version '+APP_VERSION),600)}
 if(isIOS&&!standalone&&!ls.get('iosHint',false)){setStatus('Tipp: Über Teilen → „Zum Home-Bildschirm“ installieren. Nur dann bleiben die Daten auf dem iPhone dauerhaft gespeichert.');ls.set('iosHint',true)}
 }

@@ -80,9 +80,9 @@
     <div class="full"><label>Zertifikat / Teilnahmebescheinigung</label>
      <div class="drop" id="drop">
       <div class="zlist" id="fZlist"></div>
-      <div class="row"><button type="button" id="zPick">Foto / Bild</button><button type="button" id="zPickPdf">PDF-Datei</button></div><span class="help" id="zHelp">Foto mit der Kamera aufnehmen, ein Bild wählen oder ein PDF aus deinen Dateien. Mehrere Dateien möglich.</span>
+      <div class="row"><button type="button" class="pri" id="zPickPdf">Datei wählen (PDF oder Bild)</button><button type="button" id="zPick">Foto aufnehmen</button></div><span class="help" id="zHelp">PDF oder Bild aus deinen Dateien, Downloads oder deiner Cloud wählen – oder das Zertifikat direkt abfotografieren. Mehrere Dateien möglich.</span>
      </div>
-     <input type="file" id="zImg" accept="image/*" multiple hidden><input type="file" id="zPdf" accept="application/pdf,.pdf" multiple hidden>
+     <input type="file" id="zImg" accept="image/*" capture="environment" hidden><input type="file" id="zPdf" multiple hidden>
     </div>
     <div class="full"><label for="iNotiz">Bemerkung (optional)</label><textarea id="iNotiz" placeholder="z. B. Referent, Inhalte, Fortbildungsnummer"></textarea></div>
    </div>
@@ -142,7 +142,7 @@
 </main>
 
 <button id="btnNew" class="fab" aria-label="Neue Fortbildung anlegen" title="Neue Fortbildung"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M12 4v16M4 12h16" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
-<input type="file" id="qImg" accept="image/*" multiple hidden><input type="file" id="qPdf" accept="application/pdf,.pdf" multiple hidden>
+<input type="file" id="qImg" accept="image/*" capture="environment" hidden><input type="file" id="qPdf" multiple hidden>
 <div id="toast" hidden role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Rückgängig</button></div>
 <dialog id="dlg"><p id="dlgMsg"></p><div class="row end"><button id="dlgNo">Abbrechen</button><button class="pri" id="dlgYes">Löschen</button></div></dialog>
 <dialog id="viewer" class="viewer"><div class="vhead"><b id="vName"></b><button id="vClose" aria-label="Schließen">Schließen</button></div><div id="vBody" class="vbody"></div><div class="row end"><button id="vShare">Teilen / Speichern</button></div></dialog>
