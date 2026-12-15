@@ -2,7 +2,7 @@
    Alle Daten bleiben lokal auf dem Gerät (IndexedDB). */
 'use strict';
 {
-const APP_VERSION='1.0.0';
+const APP_VERSION='1.1.1';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
@@ -72,6 +72,10 @@ function fernText(b,html=true){if(!b.fern)return '';const fm=fernMax(),ms=minSyn
  else if(b.cut>0)t+=`. ${num(b.cut)} Std werden nicht angerechnet.`;
  return t}
 const hasZ=x=>Array.isArray(x.zert)&&x.zert.length>0;
+const endD=x=>x.bis&&x.bis>x.datum?x.bis:x.datum;
+const isPlan=x=>(endD(x)||'')>today();
+const done=e=>e.filter(x=>!isPlan(x));
+const planHrs=e=>Math.max(0,bil1(e).cnt-bil1(done(e)).cnt);
 const sorted=()=>[...S.fb].sort((a,b)=>(b.datum||'').localeCompare(a.datum||''));
 const inYear=y=>sorted().filter(x=>!y||(x.datum||'').startsWith(y));
 const kats=()=>S.profil.kats?.length?S.profil.kats:DEF_KAT;
@@ -84,22 +88,26 @@ function renderHead(){
  $('hJahr').innerHTML=ys.map(y=>`<option${y===S.year?' selected':''}>${esc(y)}</option>`).join('');
  $('pName').textContent=S.profil.name||'Name noch nicht eingetragen';
  $('pMeta').textContent=[S.profil.quali,S.profil.wache].filter(Boolean).join(' · ')||'Qualifikation und Wache in den Einstellungen eintragen';
- const e=inYear(S.year),B=bil1(e),h=B.cnt,so=soll(),pct=Math.min(100,h/so*100);
+ const all=inYear(S.year),e=done(all),pl=all.filter(isPlan),B=bil1(e),h=B.cnt,ph=planHrs(all),so=soll(),pct=Math.min(100,h/so*100),ppct=Math.min(100-pct,ph/so*100);
  const ft=fernText(B);$('pFern').hidden=!ft;$('pFern').innerHTML=ft;
  $('pStd').textContent=num(h);$('pSoll').textContent='von '+num(so)+' Stunden '+S.year+(B.cut>0?' angerechnet ('+num(B.raw)+' erfasst)':'');
  $('pFill').style.width=pct+'%';$('pFill').className=h>=so?'done':'';
+ $('pPlan').style.left=pct+'%';$('pPlan').style.width=ppct+'%';
+ $('pLeg').innerHTML=`<span><i class="ld"></i>${num(h)} Std abgeleistet</span>`+(pl.length?`<span><i class="lp"></i>${num(ph)} Std geplant (${pl.length} ${pl.length===1?'Termin':'Termine'})</span>`:'');
  $('pBar').setAttribute('aria-valuemax',so);$('pBar').setAttribute('aria-valuenow',h.toFixed(2));
  $('pScaleEnd').textContent=num(so)+' Std Soll';
- $('sCount').textContent=e.length;$('sOpen').textContent=num(Math.max(0,so-h));
+ $('sCount').textContent=e.length+(pl.length?' + '+pl.length:'');$('sCountL').textContent=pl.length?'abgeleistet + geplant':'Fortbildungen';$('sOpen').textContent=num(Math.max(0,so-h));
  const zc=e.filter(hasZ).length;$('sZert').textContent=zc+'/'+e.length;
  const cy=String(new Date().getFullYear());
  $('sTage').textContent=S.year===cy?Math.round((new Date(+cy,11,31)-parseD(today()))/864e5):S.year<cy?'vorbei':'–';
  const miss=e.length-zc,ch=[];
  if(h>=so)ch.push(`<span class="chip ok">Pflichtstunden ${esc(S.year)} erfüllt</span>`);
- else{const late=S.year<cy||(S.year===cy&&new Date().getMonth()>=9);ch.push(`<span class="chip ${late?'bad':'warn'}">Noch ${num(so-h)} Std offen</span>`)}
+ else{const late=S.year<cy||(S.year===cy&&new Date().getMonth()>=9);ch.push(`<span class="chip ${late?'bad':'warn'}">Noch ${num(so-h)} Std offen</span>`);
+  if(ph>0)ch.push(h+ph>=so?'<span class="chip ok">Mit geplanten Terminen erfüllt</span>':`<span class="chip warn">Auch mit geplanten fehlen noch ${num(so-h-ph)} Std</span>`)}
  if(B.cut>0)ch.push(`<span class="chip warn">${num(B.cut)} Std Fernunterricht nicht angerechnet</span>`);
  if(B.a>0&&B.s<minSync())ch.push(`<span class="chip warn">Synchroner Fernunterricht: ${num(B.s)} von ${num(minSync())} Std</span>`);
- if(!e.length)ch.push('<span class="chip none">Noch keine Fortbildung in '+esc(S.year)+'</span>');
+ if(pl.length)ch.push(`<button type="button" class="chip none" data-showplan="1">${pl.length} geplant, nächster Termin ${fmtD([...pl].sort((a,b)=>a.datum.localeCompare(b.datum))[0].datum)}</button>`);
+ if(!e.length)ch.push('<span class="chip none">Noch keine abgeleistete Fortbildung in '+esc(S.year)+'</span>');
  else if(miss)ch.push(`<button type="button" class="chip bad" data-showmiss="1">${miss} ${miss===1?'Fortbildung':'Fortbildungen'} ohne Zertifikat</button>`);
  else ch.push('<span class="chip ok">Alle Zertifikate hinterlegt</span>');
  const lb=S.profil.lastBackup,old=!lb||(Date.now()-lb)>60*864e5;
@@ -141,20 +149,20 @@ $('vShare').addEventListener('click',()=>{const f=S.files.get(viewId);if(f)saveB
 function renderList(){
  const q=$('fSearch').value.trim().toLowerCase(),fk=$('fKat').value,fz=$('fZert').value;
  const all=inYear(S.year);
- const rows=all.filter(x=>(!fk||x.kat===fk)&&(!fz||(fz==='mit')===hasZ(x))&&(!q||[x.titel,x.kat,x.anb,x.ort,x.notiz,formL(x)].join(' ').toLowerCase().includes(q)));
+ const rows=all.filter(x=>(!fk||x.kat===fk)&&(!fz||(fz==='plan'?isPlan(x):!isPlan(x)&&(fz==='mit')===hasZ(x)))&&(!q||[x.titel,x.kat,x.anb,x.ort,x.notiz,formL(x)].join(' ').toLowerCase().includes(q)));
  $('listHint').textContent=all.length?`Zeigt ${rows.length} von ${all.length} Fortbildungen aus ${S.year}. Jahr oben in der Kopfkarte wechseln.`:'';
  if(!S.fb.length){$('list').innerHTML='<div class="empty"><p>Noch keine Fortbildung erfasst.</p><button class="pri" data-go="neu">Erste Fortbildung eintragen</button></div>';return}
  if(!all.length){$('list').innerHTML=`<div class="empty"><p>Für ${esc(S.year)} ist noch nichts eingetragen.</p><button class="pri" data-go="neu">Fortbildung eintragen</button></div>`;return}
  if(!rows.length){$('list').innerHTML='<div class="empty">Keine Einträge für diese Auswahl.</div>';return}
- $('list').innerHTML=rows.map(x=>{const z=hasZ(x);
-  return `<article class="item ${z?'has':'miss'}">
-   <div><span class="tag" style="background:${esc(katCol(x.kat))}">${esc(x.kat||'Ohne Kategorie')}</span><span class="kw">${esc(x.titel)}</span>
+ $('list').innerHTML=rows.map(x=>{const z=hasZ(x),pl=isPlan(x);
+  return `<article class="item ${pl?'plan':z?'has':'miss'}">
+   <div>${pl?'<span class="tag ptag">Geplant</span>':''}<span class="tag" style="background:${esc(katCol(x.kat))}">${esc(x.kat||'Ohne Kategorie')}</span><span class="kw">${esc(x.titel)}</span>
    <div class="meta">${fmtD(x.datum)}${x.bis&&x.bis!==x.datum?' – '+fmtD(x.bis):''} · ${esc(formL(x))}</div>
    ${x.anb||x.ort?`<div class="meta">${esc([x.anb,x.ort].filter(Boolean).join(' · '))}</div>`:''}
    ${x.notiz?`<div class="meta">${esc(x.notiz)}</div>`:''}</div>
-   <div class="nums">${num(hrs(x))} Std<small>${x.einheit==='UE'?num(x.umfang)+' UE':''}</small></div>
-   <div class="zs">${z?x.zert.map(f=>zChip(f)).join(''):`<span class="zmiss">Kein Zertifikat hinterlegt</span><button class="link" data-qup="${esc(x.id)}">Jetzt hinzufügen</button>`}</div>
-   <div class="act">${z?`<button class="link" data-qup="${esc(x.id)}">Datei hinzufügen</button>`:''}<button class="link" data-edit="${esc(x.id)}">Bearbeiten</button><button class="link" data-copy="${esc(x.id)}">Als Vorlage</button><button class="link" data-del="${esc(x.id)}">Löschen</button></div>
+   <div class="nums">${num(hrs(x))} Std<small>${pl?'geplant ':''}${x.einheit==='UE'?num(x.umfang)+' UE':''}</small></div>
+   <div class="zs">${pl?`<span class="meta">Noch nicht abgeleistet. Zertifikat ab ${fmtD(endD(x))} hochladen.</span>${z?x.zert.map(f=>zChip(f)).join(''):''}`:z?x.zert.map(f=>zChip(f)).join(''):`<span class="zmiss">Kein Zertifikat hinterlegt</span><button class="link" data-qup="${esc(x.id)}">Jetzt hinzufügen</button>`}</div>
+   <div class="act">${z&&!pl?`<button class="link" data-qup="${esc(x.id)}">Datei hinzufügen</button>`:''}<button class="link" data-edit="${esc(x.id)}">Bearbeiten</button><button class="link" data-copy="${esc(x.id)}">Als Vorlage</button><button class="link" data-del="${esc(x.id)}">Löschen</button></div>
   </article>`}).join('');
 }
 function renderFilters(){
@@ -172,12 +180,12 @@ function renderDatalists(){
 
 /* ---------- Auswertung ---------- */
 function bars(el,ent,max,mark){
- el.innerHTML=ent.length?ent.map(([k,v,c])=>`<div class="sum"><span>${esc(k)}</span><div class="t"><div class="b${mark&&v>=mark?' done':''}" style="width:${Math.min(100,v/max*100)}%${c?';background:'+esc(c):''}"></div>${mark?`<i class="s" style="left:calc(${mark/max*100}% - 1px)"></i>`:''}</div><b>${num(v,1)} Std</b></div>`).join(''):'<p class="help">Keine Einträge.</p>';
+ el.innerHTML=ent.length?ent.map(([k,v,c,pv])=>`<div class="sum"><span>${esc(k)}</span><div class="t"><div class="b${mark&&v>=mark?' done':''}" style="width:${Math.min(100,v/max*100)}%${c?';background:'+esc(c):''}"></div>${pv?`<div class="bp" style="left:${Math.min(100,v/max*100)}%;width:${Math.min(100,pv/max*100)}%"></div>`:''}${mark?`<i class="s" style="left:calc(${mark/max*100}% - 1px)"></i>`:''}</div><b>${num(v,1)} Std${pv?' <small>+ '+num(pv,1)+' geplant</small>':''}</b></div>`).join(''):'<p class="help">Keine Einträge.</p>';
 }
 function renderAuswertung(){
- const so=soll(),ye=years().map(y=>[y,bil1(inYear(y)).cnt]);
- bars($('aJahr'),ye,Math.max(so*1.15,...ye.map(e=>e[1])),so);
- const e=inYear(S.year),B=bil1(e),pk=new Map(),pm=new Map();
+ const so=soll(),ye=years().map(y=>{const a=inYear(y);return [y,bil1(done(a)).cnt,null,planHrs(a)]});
+ bars($('aJahr'),ye,Math.max(so*1.15,...ye.map(e=>e[1]+e[3])),so);
+ const e=done(inYear(S.year)),B=bil1(e),pk=new Map(),pm=new Map();
  const fe=[['Präsenz u. a.',B.p],['Fern synchron',B.s],['Fern asynchron',B.a],['Fern angerechnet',B.fc]].filter(x=>x[1]>0);
  $('aFernH').textContent='Präsenz und Fernunterricht '+S.year;bars($('aFern'),fe,Math.max(1,...fe.map(x=>x[1])));$('aFernT').innerHTML=fernText(B);
  e.forEach(x=>{const k=x.kat||'Ohne Kategorie';pk.set(k,(pk.get(k)||0)+hrs(x));const m=+(x.datum||'').slice(5,7);pm.set(m,(pm.get(m)||0)+hrs(x))});
@@ -244,15 +252,15 @@ $('hJahr').addEventListener('change',e=>{S.year=e.target.value;renderAll()});
 
 /* ---------- Formular ---------- */
 function renderFZ(){$('fZlist').innerHTML=S.fz.length?S.fz.map((z,i)=>zChip(z,i)).join(''):'<span class="zmiss">Noch kein Zertifikat</span>'}
-$('zPick').addEventListener('click',()=>$('zFile').click());
+$('zPick').addEventListener('click',()=>{if(!$('zPick').disabled)$('zFile').click()});
 $('zFile').addEventListener('change',async ev=>{const f=[...ev.target.files];ev.target.value='';const r=await addFiles(f);if(r.length){S.fz.push(...r);renderFZ();toast(r.length===1?'Datei hinzugefügt':r.length+' Dateien hinzugefügt')}});
 const dz=$('drop');
 dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('over')});
 dz.addEventListener('dragleave',()=>dz.classList.remove('over'));
-dz.addEventListener('drop',async e=>{e.preventDefault();dz.classList.remove('over');const r=await addFiles([...e.dataTransfer.files]);if(r.length){S.fz.push(...r);renderFZ()}});
+dz.addEventListener('drop',async e=>{e.preventDefault();dz.classList.remove('over');if($('zPick').disabled){toast('Zertifikate erst nach der Fortbildung hochladen.');return}const r=await addFiles([...e.dataTransfer.files]);if(r.length){S.fz.push(...r);renderFZ()}});
 $('fZlist').addEventListener('click',e=>{const t=e.target.closest('[data-zrm]');if(!t)return;S.fz.splice(+t.dataset.zrm,1);renderFZ()});
 let quickId=null;
-$('qFile').addEventListener('change',async ev=>{const f=[...ev.target.files];ev.target.value='';const x=S.fb.find(e=>e.id===quickId);if(!x)return;
+$('qFile').addEventListener('change',async ev=>{const f=[...ev.target.files];ev.target.value='';const x=S.fb.find(e=>e.id===quickId);if(!x||isPlan(x))return;
  const r=await addFiles(f);if(!r.length)return;await store.put({...x,zert:[...(x.zert||[]),...r],updated:Date.now()});toast('Zertifikat gespeichert')});
 
 function umfHelp(){const v=pn($('iUmfang').value,0);$('umfHelp').textContent=$('iEinheit').value==='UE'?(v?'= '+num(v*ueMin()/60)+' Stunden ':'')+'(1 UE = '+ueMin()+' Min.)':''}
@@ -261,18 +269,22 @@ function fernHelp(){const f=$('iForm').value;if(f!==FS&&f!==FA){$('fernHelp').te
  $('fernHelp').textContent=fm?`Fernunterricht: max. ${num(fm)} Std/Jahr anrechenbar, davon mind. ${num(ms)} Std synchron. Bisher ${y}: ${num(B.s)} Std synchron, ${num(B.a)} Std asynchron, ${num(B.fc)} Std angerechnet.`:'Fernunterricht ist in den Einstellungen nicht begrenzt.'}
 ['iUmfang','iEinheit'].forEach(i=>$(i).addEventListener('input',umfHelp));
 ['iForm','iDatum','iUmfang','iEinheit'].forEach(i=>$(i).addEventListener('input',fernHelp));
+function zState(){const b=$('iBis').value,d=$('iDatum').value,end=b&&b>d?b:d,pl=!!end&&end>today();
+ $('zPick').disabled=pl;$('zHelp').textContent=pl?`Geplanter Termin: Das Zertifikat kannst du ab dem ${fmtD(end)} hochladen.`:'Foto direkt mit der Kamera aufnehmen oder Datei wählen. Mehrere Dateien möglich.';
+ $('btnSave').textContent=S.editId?'Änderungen speichern':pl?'Als geplant speichern':'Speichern'}
+['iDatum','iBis'].forEach(i=>$(i).addEventListener('input',zState));
 function resetForm(tpl){
  S.editId=null;$('formTitle').textContent='Neue Fortbildung';$('btnSave').textContent='Speichern';
  $('iTitel').value=tpl?.titel||'';$('iDatum').value=today();$('iBis').value='';
  $('iUmfang').value=tpl?num(tpl.umfang):'';$('iEinheit').value=tpl?.einheit||ls.get('einheit','Std');
  $('iKat').value=tpl?.kat||'';$('iForm').value=tpl?.form||'Präsenz';$('iAnb').value=tpl?.anb||'';$('iOrt').value=tpl?.ort||'';$('iNotiz').value='';
- S.fz=[];S.oz=[];renderFZ();$('formErr').textContent='';umfHelp();fernHelp();
+ S.fz=[];S.oz=[];renderFZ();$('formErr').textContent='';umfHelp();fernHelp();zState();
 }
 function fillForm(x){
  S.editId=x.id;$('formTitle').textContent='Fortbildung bearbeiten';$('btnSave').textContent='Änderungen speichern';
  $('iTitel').value=x.titel||'';$('iDatum').value=x.datum||'';$('iBis').value=x.bis||'';$('iUmfang').value=num(x.umfang);$('iEinheit').value=x.einheit||'Std';
  $('iKat').value=x.kat||'';$('iForm').value=x.form||'Präsenz';$('iAnb').value=x.anb||'';$('iOrt').value=x.ort||'';$('iNotiz').value=x.notiz||'';
- S.fz=[...(x.zert||[])];S.oz=[...(x.zert||[])];renderFZ();$('formErr').textContent='';umfHelp();fernHelp();
+ S.fz=[...(x.zert||[])];S.oz=[...(x.zert||[])];renderFZ();$('formErr').textContent='';umfHelp();fernHelp();zState();
 }
 function abandonForm(){const keep=new Set(S.oz.map(z=>z.id));S.fz.filter(z=>!keep.has(z.id)).forEach(z=>dropFile(z.id));S.fz=[];S.oz=[];S.editId=null;S.formOpen=false}
 $('form').addEventListener('submit',async ev=>{
@@ -288,7 +300,7 @@ $('form').addEventListener('submit',async ev=>{
  const wasEdit=!!S.editId;S.oz=[];S.fz=[];S.editId=null;S.formOpen=false;
  S.year=x.datum.slice(0,4);
  await store.put(x);
- toast(wasEdit?'Änderungen gespeichert':x.zert.length?'Fortbildung gespeichert':'Gespeichert – Zertifikat fehlt noch');go('fortbildungen');
+ toast(isPlan(x)?'Als geplant gespeichert':wasEdit?'Änderungen gespeichert':x.zert.length?'Fortbildung gespeichert':'Gespeichert – Zertifikat fehlt noch');go('fortbildungen');
 });
 $('btnCancel').addEventListener('click',()=>go('fortbildungen'));
 const openNew=tpl=>{if(S.formOpen)abandonForm();S.formOpen=true;resetForm(tpl);go('neu')};
@@ -301,8 +313,9 @@ document.addEventListener('click',async ev=>{
  const t=ev.target.closest('button');if(!t)return;
  if(t.dataset.go){if(t.dataset.go==='neu')openNew();else go(t.dataset.go)}
  if(t.dataset.view)openViewer(t.dataset.view);
+ if(t.dataset.showplan){$('fZert').value='plan';go('fortbildungen');renderList();$('list').scrollIntoView()}
  if(t.dataset.showmiss){$('fZert').value='ohne';go('fortbildungen');renderList();$('list').scrollIntoView()}
- if(t.dataset.qup){quickId=t.dataset.qup;$('qFile').click()}
+ if(t.dataset.qup){const qx=S.fb.find(e=>e.id===t.dataset.qup);if(qx&&isPlan(qx)){toast('Zertifikate erst nach der Fortbildung hochladen.');return}quickId=t.dataset.qup;$('qFile').click()}
  if(t.dataset.edit){const x=S.fb.find(e=>e.id===t.dataset.edit);if(x){if(S.formOpen)abandonForm();S.formOpen=true;fillForm(x);go('neu')}}
  if(t.dataset.copy){const x=S.fb.find(e=>e.id===t.dataset.copy);if(x)openNew(x)}
  if(t.dataset.del){const x=S.fb.find(e=>e.id===t.dataset.del);if(!x)return;
@@ -328,18 +341,19 @@ function renderExport(){
  const lb=S.profil.lastBackup;
  $('bSum').innerHTML=[[S.fb.length,'Fortbildungen'],[S.files.size,'Dateien'],[lb?fmtD(ymd(new Date(lb))):'nie','letzte Sicherung']].map(([n,l])=>`<div><b>${esc(n)}</b><span>${esc(l)}</span></div>`).join('');
 }
-const xRows=()=>inYear($('xJahr').value).reverse();
-function xSummary(){const r=xRows(),h=bilanz(r).cnt,y=$('xJahr').value;
- $('xSum').innerHTML=[[r.length,'Fortbildungen'],[num(h),'Stunden angerechnet'+(y?' von '+num(soll())+' Soll':'')],[r.filter(hasZ).length+'/'+r.length,'mit Zertifikat']].map(([n,l])=>`<div><b>${esc(n)}</b><span>${esc(l)}</span></div>`).join('');
- ['btnPdf','btnCsv'].forEach(i=>$(i).disabled=!r.length)}
+const xAll=()=>inYear($('xJahr').value).reverse();
+const xRows=()=>done(xAll());
+function xSummary(){const r=xRows(),pl=xAll().filter(isPlan),h=bilanz(r).cnt,y=$('xJahr').value;
+ $('xSum').innerHTML=[[r.length,'Fortbildungen'],[num(h),'Stunden angerechnet'+(y?' von '+num(soll())+' Soll':'')],[r.filter(hasZ).length+'/'+r.length,'mit Zertifikat'],...(pl.length?[[pl.length,'geplant (nicht im PDF)']]:[])].map(([n,l])=>`<div><b>${esc(n)}</b><span>${esc(l)}</span></div>`).join('');
+ $('btnPdf').disabled=!r.length;$('btnCsv').disabled=!xAll().length}
 $('xJahr').addEventListener('change',xSummary);
 const xName=ext=>'fortbildungsnachweis-'+($('xJahr').value||'alle')+'.'+ext;
 function csv(rows){
- const h=['Datum','Bis','Thema','Kategorie','Form','Veranstalter','Ort','Umfang','Einheit','Stunden erfasst','Fernunterricht','Zertifikat','Dateien','Bemerkung'];
+ const h=['Status','Datum','Bis','Thema','Kategorie','Form','Veranstalter','Ort','Umfang','Einheit','Stunden erfasst','Fernunterricht','Zertifikat','Dateien','Bemerkung'];
  const q=v=>{v=String(v??'');if(/^[=+\-@]/.test(v))v="'"+v;return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
- return '﻿'+[h,...rows.map(x=>[fmtD(x.datum),fmtD(x.bis),x.titel,x.kat,formL(x),x.anb,x.ort,num(x.umfang),x.einheit==='UE'?'UE':'Std',num(hrs(x)),{s:'synchron',a:'asynchron'}[fernArt(x)]||'',hasZ(x)?'ja':'nein',(x.zert||[]).map(z=>z.name).join(', '),x.notiz])].map(r=>r.map(q).join(';')).join('\r\n');
+ return '﻿'+[h,...rows.map(x=>[isPlan(x)?'geplant':'abgeleistet',fmtD(x.datum),fmtD(x.bis),x.titel,x.kat,formL(x),x.anb,x.ort,num(x.umfang),x.einheit==='UE'?'UE':'Std',num(hrs(x)),{s:'synchron',a:'asynchron'}[fernArt(x)]||'',hasZ(x)?'ja':'nein',(x.zert||[]).map(z=>z.name).join(', '),x.notiz])].map(r=>r.map(q).join(';')).join('\r\n');
 }
-$('btnCsv').addEventListener('click',()=>saveBlob(new Blob([csv(xRows())],{type:'text/csv;charset=utf-8'}),xName('csv')));
+$('btnCsv').addEventListener('click',()=>saveBlob(new Blob([csv(xAll())],{type:'text/csv;charset=utf-8'}),xName('csv')));
 $('btnPdf').addEventListener('click',async()=>{const b=$('btnPdf');b.disabled=true;b.textContent='PDF wird erstellt …';
  try{await saveBlob(await makePdf(xRows()),xName('pdf'))}catch(e){console.error(e);toast('PDF konnte nicht erstellt werden.')}
  b.textContent='PDF-Nachweis erstellen';b.disabled=false});
@@ -357,11 +371,12 @@ async function makePdf(rows){
  doc.setFont('helvetica','normal');doc.setFontSize(11);doc.text(pdfT(S.profil.name||'Name nicht eingetragen'),M,27);
  doc.setTextColor(100);doc.text(pdfT([S.profil.quali,S.profil.wache].filter(Boolean).join(' · ')||'–'),M,32.5);
  doc.text(pdfT('Zeitraum: '+(y0?'Jahr '+y0:'alle Jahre')+'   ·   Erstellt am '+fmtD(today())),M,38);
- const B=bilanz(rows),h=B.cnt,zc=rows.filter(hasZ).length;
+ const B=bilanz(rows),h=B.cnt,zc=rows.filter(hasZ).length,plx=xAll().filter(isPlan);
  const st=[[num(h),'Std. angerechnet'],...(y0?[[num(soll()),'Pflichtstunden'],[h>=soll()?'erfüllt':'offen: '+num(soll()-h),'Status']]:[]),[rows.length,'Fortbildungen'],[zc+'/'+rows.length,'mit Zertifikat']];
  const cw=(W-2*M)/st.length;
  st.forEach(([v,l],i)=>{doc.setFont('helvetica','bold');doc.setFontSize(15);doc.setTextColor(212,42,26);doc.text(pdfT(v),M+i*cw,50);doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(100);doc.text(l,M+i*cw,55)});
- let sy=62;if(B.fern){doc.setFontSize(9);doc.setTextColor(80);const ln=doc.splitTextToSize(pdfT(fernText(B,false)),W-2*M);doc.text(ln,M,62);sy=64+ln.length*4}
+ let sy=62;const notes=[fernText(B,false),plx.length?`Zusätzlich geplant (nicht enthalten): ${plx.length} ${plx.length===1?'Fortbildung':'Fortbildungen'} mit ${num(bilanz([...rows,...plx]).cnt-h)} Std.`:''].filter(Boolean);
+ if(notes.length){doc.setFontSize(9);doc.setTextColor(80);const ln=notes.flatMap(t=>doc.splitTextToSize(pdfT(t),W-2*M));doc.text(ln,M,62);sy=64+ln.length*4}
  const head=[['Datum','Thema','Kategorie','Veranstalter / Ort','Form','Std.','Zertifikat']];
  const body=rows.map(x=>[fmtD(x.datum)+(x.bis&&x.bis!==x.datum?'\n– '+fmtD(x.bis):''),x.titel+(x.notiz?'\n'+x.notiz:''),x.kat,[x.anb,x.ort].filter(Boolean).join('\n'),formL(x),num(hrs(x))+(x.einheit==='UE'?'\n('+num(x.umfang)+' UE)':''),hasZ(x)?'ja ('+x.zert.length+')':'fehlt'].map(pdfT));
  doc.autoTable({head,body,startY:sy,margin:{left:M,right:M,bottom:16},theme:'grid',
