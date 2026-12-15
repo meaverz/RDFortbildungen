@@ -125,7 +125,5 @@ dialog.viewer{max-width:min(900px,calc(100% - 16px));width:100%;padding:12px}
 .vhead b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .vbody{margin-top:10px;max-height:70vh;overflow:auto;border-radius:8px;background:var(--panel)}
 .vbody img{display:block;max-width:100%;margin:0 auto}
-.vpage{display:block;max-width:100%;height:auto;margin:8px auto;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.25)}
-.vmsg{padding:16px;margin:0;color:var(--mute);text-align:center}
 .vbody iframe{display:block;width:100%;height:68vh;border:0;background:#fff}
 @media(prefers-reduced-motion:reduce){.pbar i,.pbar em{transition:none}}

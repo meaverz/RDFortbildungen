@@ -2,7 +2,7 @@
    Alle Daten bleiben lokal auf dem Gerät (IndexedDB). */
 'use strict';
 {
-const APP_VERSION='1.3.0';
+const APP_VERSION='1.1.1';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
@@ -125,26 +125,10 @@ async function shrink(file){
  if(!/^image\/(jpeg|png|webp)$/.test(file.type)||file.size<1.5e6)return file;
  try{const bmp=await createImageBitmap(file);const k=Math.min(1,2200/Math.max(bmp.width,bmp.height));const c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
   const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.85));return b&&b.size<file.size?new File([b],file.name.replace(/\.\w+$/,'')+'.jpg',{type:'image/jpeg'}):file}catch(e){return file}}
-async function sniff(f){
- const n=(f.name||'').toLowerCase();let h=new Uint8Array(0);
- try{h=new Uint8Array(await f.slice(0,12).arrayBuffer())}catch(e){}
- const at=(i,...b)=>b.every((v,k)=>h[i+k]===v);
- if(at(0,0x25,0x50,0x44,0x46))return 'application/pdf';
- if(at(0,0xFF,0xD8,0xFF))return 'image/jpeg';
- if(at(0,0x89,0x50,0x4E,0x47))return 'image/png';
- if(at(0,0x52,0x49,0x46,0x46)&&at(8,0x57,0x45,0x42,0x50))return 'image/webp';
- if(at(0,0x47,0x49,0x46))return 'image/gif';
- if(at(4,0x66,0x74,0x79,0x70))return /\.hei[cf]$/.test(n)||/^image\/hei/.test(f.type)?'image/heic':'';
- if(f.type==='application/pdf'||/\.pdf$/.test(n))return 'application/pdf';
- if(/^image\//.test(f.type))return f.type;
- return ''}
 async function addFiles(list){
  const out=[];
  for(let f of list){
-  const type=await sniff(f);
-  if(!type){toast('„'+(f.name||'Datei')+'“ ist weder PDF noch Bild.');continue}
-  if(type!==f.type)f=new File([f],f.name||(type==='application/pdf'?'Zertifikat.pdf':'Zertifikat'),{type});
-  if(type==='application/pdf'&&!/\.pdf$/i.test(f.name))f=new File([f],f.name+'.pdf',{type});
+  if(!(f.type==='application/pdf'||/^image\//.test(f.type))){toast('„'+f.name+'“: nur PDF oder Bilder.');continue}
   f=await shrink(f);
   const rec={id:uid(),blob:f,name:f.name||'Zertifikat',type:f.type,size:f.size};
   try{await DB.put('files',rec);S.files.set(rec.id,rec);out.push({id:rec.id,name:rec.name,type:rec.type,size:rec.size})}
@@ -155,26 +139,10 @@ async function addFiles(list){
 }
 function dropFile(id){S.files.delete(id);if(urls.has(id)){URL.revokeObjectURL(urls.get(id));urls.delete(id)}DB.del('files',id).catch(()=>{})}
 let viewId=null;
-let pdfjsP=null,viewTok=0;
-function loadPdfjs(){if(!pdfjsP)pdfjsP=import('./vendor/pdfjs/pdf.min.js').then(m=>{m.GlobalWorkerOptions.workerSrc=new URL('vendor/pdfjs/pdf.worker.min.js',location.href).href;return m}).catch(e=>{pdfjsP=null;throw e});return pdfjsP}
-async function renderPdf(f,tok){
- const body=$('vBody');body.innerHTML='<p class="vmsg">PDF wird geladen …</p>';
- try{const pdfjs=await loadPdfjs();const task=pdfjs.getDocument({data:new Uint8Array(await f.blob.arrayBuffer()),isEvalSupported:false}),doc=await task.promise;
-  if(tok!==viewTok)return;body.innerHTML='';
-  const n=Math.min(doc.numPages,30),w=Math.max(280,body.clientWidth-16),dpr=Math.min(2,devicePixelRatio||1);
-  for(let i=1;i<=n;i++){const pg=await doc.getPage(i);if(tok!==viewTok)return;
-   const v1=pg.getViewport({scale:1}),sc=w/v1.width,vp=pg.getViewport({scale:sc*dpr});
-   const c=document.createElement('canvas');c.width=Math.floor(vp.width);c.height=Math.floor(vp.height);c.style.width=Math.floor(vp.width/dpr)+'px';c.className='vpage';c.setAttribute('aria-label','Seite '+i);
-   body.appendChild(c);await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise}
-  if(doc.numPages>n)body.insertAdjacentHTML('beforeend',`<p class="vmsg">Es werden die ersten ${n} von ${doc.numPages} Seiten gezeigt. Das ganze PDF öffnest du über „Teilen / Speichern“.</p>`);
-  task.destroy()}
- catch(e){console.error(e);if(tok!==viewTok)return;
-  body.innerHTML=`<iframe src="${fUrl(viewId)}" title="${esc(f.name)}"></iframe><p class="vmsg">Falls hier nichts zu sehen ist: über „Teilen / Speichern“ in einer PDF-App öffnen.</p>`}}
-function openViewer(id){const f=S.files.get(id);if(!f)return;viewId=id;const tok=++viewTok;$('vName').textContent=f.name;
- $('viewer').showModal();
- if(isImg(f.type))$('vBody').innerHTML=`<img src="${fUrl(id)}" alt="${esc(f.name)}">`;else renderPdf(f,tok)}
-$('vClose').addEventListener('click',()=>{viewTok++;$('viewer').close();$('vBody').innerHTML=''});
-$('viewer').addEventListener('close',()=>{viewTok++;$('vBody').innerHTML=''});
+function openViewer(id){const f=S.files.get(id);if(!f)return;viewId=id;$('vName').textContent=f.name;
+ $('vBody').innerHTML=isImg(f.type)?`<img src="${fUrl(id)}" alt="${esc(f.name)}">`:`<iframe src="${fUrl(id)}" title="${esc(f.name)}"></iframe>`;
+ $('viewer').showModal()}
+$('vClose').addEventListener('click',()=>{$('viewer').close();$('vBody').innerHTML=''});
 $('vShare').addEventListener('click',()=>{const f=S.files.get(viewId);if(f)saveBlob(f.blob,f.name)});
 
 /* ---------- Liste ---------- */
@@ -193,8 +161,8 @@ function renderList(){
    ${x.anb||x.ort?`<div class="meta">${esc([x.anb,x.ort].filter(Boolean).join(' · '))}</div>`:''}
    ${x.notiz?`<div class="meta">${esc(x.notiz)}</div>`:''}</div>
    <div class="nums">${num(hrs(x))} Std<small>${pl?'geplant ':''}${x.einheit==='UE'?num(x.umfang)+' UE':''}</small></div>
-   <div class="zs">${pl?`<span class="meta">Noch nicht abgeleistet. Zertifikat ab ${fmtD(endD(x))} hochladen.</span>${z?x.zert.map(f=>zChip(f)).join(''):''}`:z?x.zert.map(f=>zChip(f)).join(''):`<span class="zmiss">Kein Zertifikat hinterlegt</span><button class="link" data-qup="${esc(x.id)}" data-kind="pdf">Datei wählen</button><button class="link" data-qup="${esc(x.id)}" data-kind="img">Foto aufnehmen</button>`}</div>
-   <div class="act">${z&&!pl?`<button class="link" data-qup="${esc(x.id)}" data-kind="pdf">+ Datei</button><button class="link" data-qup="${esc(x.id)}" data-kind="img">+ Foto</button>`:''}<button class="link" data-edit="${esc(x.id)}">Bearbeiten</button><button class="link" data-copy="${esc(x.id)}">Als Vorlage</button><button class="link" data-del="${esc(x.id)}">Löschen</button></div>
+   <div class="zs">${pl?`<span class="meta">Noch nicht abgeleistet. Zertifikat ab ${fmtD(endD(x))} hochladen.</span>${z?x.zert.map(f=>zChip(f)).join(''):''}`:z?x.zert.map(f=>zChip(f)).join(''):`<span class="zmiss">Kein Zertifikat hinterlegt</span><button class="link" data-qup="${esc(x.id)}">Jetzt hinzufügen</button>`}</div>
+   <div class="act">${z&&!pl?`<button class="link" data-qup="${esc(x.id)}">Datei hinzufügen</button>`:''}<button class="link" data-edit="${esc(x.id)}">Bearbeiten</button><button class="link" data-copy="${esc(x.id)}">Als Vorlage</button><button class="link" data-del="${esc(x.id)}">Löschen</button></div>
   </article>`}).join('');
 }
 function renderFilters(){
@@ -284,19 +252,16 @@ $('hJahr').addEventListener('change',e=>{S.year=e.target.value;renderAll()});
 
 /* ---------- Formular ---------- */
 function renderFZ(){$('fZlist').innerHTML=S.fz.length?S.fz.map((z,i)=>zChip(z,i)).join(''):'<span class="zmiss">Noch kein Zertifikat</span>'}
-$('zPick').addEventListener('click',()=>{if(!$('zPick').disabled)$('zImg').click()});
-$('zPickPdf').addEventListener('click',()=>{if(!$('zPickPdf').disabled)$('zPdf').click()});
-const onForm=async ev=>{const f=[...ev.target.files];ev.target.value='';const r=await addFiles(f);if(r.length){S.fz.push(...r);renderFZ();toast(r.length===1?'Datei hinzugefügt':r.length+' Dateien hinzugefügt')}};
-['zImg','zPdf'].forEach(i=>$(i).addEventListener('change',onForm));
+$('zPick').addEventListener('click',()=>{if(!$('zPick').disabled)$('zFile').click()});
+$('zFile').addEventListener('change',async ev=>{const f=[...ev.target.files];ev.target.value='';const r=await addFiles(f);if(r.length){S.fz.push(...r);renderFZ();toast(r.length===1?'Datei hinzugefügt':r.length+' Dateien hinzugefügt')}});
 const dz=$('drop');
 dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('over')});
 dz.addEventListener('dragleave',()=>dz.classList.remove('over'));
 dz.addEventListener('drop',async e=>{e.preventDefault();dz.classList.remove('over');if($('zPick').disabled){toast('Zertifikate erst nach der Fortbildung hochladen.');return}const r=await addFiles([...e.dataTransfer.files]);if(r.length){S.fz.push(...r);renderFZ()}});
 $('fZlist').addEventListener('click',e=>{const t=e.target.closest('[data-zrm]');if(!t)return;S.fz.splice(+t.dataset.zrm,1);renderFZ()});
 let quickId=null;
-const onQuick=async ev=>{const f=[...ev.target.files];ev.target.value='';const x=S.fb.find(e=>e.id===quickId);if(!x||isPlan(x))return;
- const r=await addFiles(f);if(!r.length)return;await store.put({...x,zert:[...(x.zert||[]),...r],updated:Date.now()});toast('Zertifikat gespeichert')};
-['qImg','qPdf'].forEach(i=>$(i).addEventListener('change',onQuick));
+$('qFile').addEventListener('change',async ev=>{const f=[...ev.target.files];ev.target.value='';const x=S.fb.find(e=>e.id===quickId);if(!x||isPlan(x))return;
+ const r=await addFiles(f);if(!r.length)return;await store.put({...x,zert:[...(x.zert||[]),...r],updated:Date.now()});toast('Zertifikat gespeichert')});
 
 function umfHelp(){const v=pn($('iUmfang').value,0);$('umfHelp').textContent=$('iEinheit').value==='UE'?(v?'= '+num(v*ueMin()/60)+' Stunden ':'')+'(1 UE = '+ueMin()+' Min.)':''}
 function fernHelp(){const f=$('iForm').value;if(f!==FS&&f!==FA){$('fernHelp').textContent='';return}
@@ -305,7 +270,7 @@ function fernHelp(){const f=$('iForm').value;if(f!==FS&&f!==FA){$('fernHelp').te
 ['iUmfang','iEinheit'].forEach(i=>$(i).addEventListener('input',umfHelp));
 ['iForm','iDatum','iUmfang','iEinheit'].forEach(i=>$(i).addEventListener('input',fernHelp));
 function zState(){const b=$('iBis').value,d=$('iDatum').value,end=b&&b>d?b:d,pl=!!end&&end>today();
- $('zPick').disabled=$('zPickPdf').disabled=pl;$('zHelp').textContent=pl?`Geplanter Termin: Das Zertifikat kannst du ab dem ${fmtD(end)} hochladen.`:'PDF oder Bild aus deinen Dateien, Downloads oder deiner Cloud wählen – oder das Zertifikat direkt abfotografieren. Mehrere Dateien möglich.';
+ $('zPick').disabled=pl;$('zHelp').textContent=pl?`Geplanter Termin: Das Zertifikat kannst du ab dem ${fmtD(end)} hochladen.`:'Foto direkt mit der Kamera aufnehmen oder Datei wählen. Mehrere Dateien möglich.';
  $('btnSave').textContent=S.editId?'Änderungen speichern':pl?'Als geplant speichern':'Speichern'}
 ['iDatum','iBis'].forEach(i=>$(i).addEventListener('input',zState));
 function resetForm(tpl){
@@ -350,7 +315,7 @@ document.addEventListener('click',async ev=>{
  if(t.dataset.view)openViewer(t.dataset.view);
  if(t.dataset.showplan){$('fZert').value='plan';go('fortbildungen');renderList();$('list').scrollIntoView()}
  if(t.dataset.showmiss){$('fZert').value='ohne';go('fortbildungen');renderList();$('list').scrollIntoView()}
- if(t.dataset.qup){const qx=S.fb.find(e=>e.id===t.dataset.qup);if(qx&&isPlan(qx)){toast('Zertifikate erst nach der Fortbildung hochladen.');return}quickId=t.dataset.qup;$(t.dataset.kind==='pdf'?'qPdf':'qImg').click()}
+ if(t.dataset.qup){const qx=S.fb.find(e=>e.id===t.dataset.qup);if(qx&&isPlan(qx)){toast('Zertifikate erst nach der Fortbildung hochladen.');return}quickId=t.dataset.qup;$('qFile').click()}
  if(t.dataset.edit){const x=S.fb.find(e=>e.id===t.dataset.edit);if(x){if(S.formOpen)abandonForm();S.formOpen=true;fillForm(x);go('neu')}}
  if(t.dataset.copy){const x=S.fb.find(e=>e.id===t.dataset.copy);if(x)openNew(x)}
  if(t.dataset.del){const x=S.fb.find(e=>e.id===t.dataset.del);if(!x)return;
@@ -463,20 +428,13 @@ function ask(msg,yes='Löschen'){return new Promise(r=>{const d=$('dlg');$('dlgM
 
 /* ---------- Offline / Updates ---------- */
 if('serviceWorker' in navigator&&location.protocol!=='file:'){
- const offer=w=>{if(!w||!navigator.serviceWorker.controller)return;if(!S.formOpen){w.postMessage('skip');return}toast('Neue Version verfügbar',{label:'Jetzt aktualisieren',keep:true,fn:()=>w.postMessage('skip')})};
- navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{
-  if(reg.waiting)offer(reg.waiting);
-  reg.addEventListener('updatefound',()=>{const w=reg.installing;w?.addEventListener('statechange',()=>{if(w.state==='installed')offer(w)})});
-  const check=()=>reg.update().catch(()=>{});
-  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check()});
-  setInterval(check,60*60*1000);
- }).catch(()=>{});
- let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded){reloaded=true;ls.set('updated',APP_VERSION);location.reload()}});
+ navigator.serviceWorker.register('sw.js').then(reg=>{
+  reg.addEventListener('updatefound',()=>{const w=reg.installing;w?.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)toast('Neue Version verfügbar',{label:'Neu laden',keep:true,fn:()=>w.postMessage('skip')})})})}).catch(()=>{});
+ let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded){reloaded=true;location.reload()}});
 }
 
 /* ---------- Start ---------- */
 if(!location.hash||location.hash==='#neu'){const v=ls.get('view','fortbildungen');history.replaceState(null,'','#'+(v==='neu'?'fortbildungen':v))}
 renderAll();show();load();
-if(ls.get('updated','')){ls.set('updated','');setTimeout(()=>toast('App aktualisiert auf Version '+APP_VERSION),600)}
 if(isIOS&&!standalone&&!ls.get('iosHint',false)){setStatus('Tipp: Über Teilen → „Zum Home-Bildschirm“ installieren. Nur dann bleiben die Daten auf dem iPhone dauerhaft gespeichert.');ls.set('iosHint',true)}
 }

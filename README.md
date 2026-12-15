@@ -56,14 +56,13 @@ Die App funktioniert auch am PC oder Mac in Chrome, Edge oder Safari. In Chrome 
 
 1. Auf den roten **+**-Knopf unten rechts tippen.
 2. Thema, Datum, Umfang (Stunden oder UE), Kategorie und Form (z. B. Präsenz oder Fernunterricht) eintragen.
-3. Unter **Zertifikat** auf **Datei wählen (PDF oder Bild)** tippen und die Bescheinigung aus deinen Dateien, Downloads oder deiner Cloud auswählen – oder mit **Foto aufnehmen** direkt abfotografieren. Du kannst auch mehrere Dateien anhängen, z. B. Vorder- und Rückseite.
+3. Unter **Zertifikat** ein Foto machen oder ein PDF auswählen. Du kannst auch mehrere Dateien anhängen, z. B. Vorder- und Rückseite.
 4. **Speichern.**
 
 **Tipps:**
 - Mit **Als Vorlage** legst du eine ähnliche Fortbildung schnell erneut an (z. B. die jährliche Reanimationsschulung).
-- Hast du das Zertifikat erst später, tippe in der Liste bei der Fortbildung auf **Datei wählen** oder **Foto aufnehmen**.
-- Ein PDF aus einer Mail speicherst du am besten zuerst in deinen Dateien (iPhone: „In Dateien sichern“, Android: „Herunterladen“). Danach findest du es über **Datei wählen**.
-- Ein Tipp auf ein Zertifikat öffnet es direkt in der App, auch PDFs mit mehreren Seiten. Über **Teilen / Speichern** kannst du es z. B. per Mail verschicken.
+- Hast du das Zertifikat erst später, tippe in der Liste bei der Fortbildung auf **Jetzt hinzufügen**.
+- Ein Tipp auf ein Zertifikat öffnet es. Über **Teilen / Speichern** kannst du es z. B. per Mail verschicken.
 
 ## Geplante Fortbildungen
 
@@ -134,7 +133,7 @@ Die Sicherung enthält alles: Einträge, Einstellungen und Zertifikate. Die App 
 
 ## Updates
 
-Die App aktualisiert sich von selbst. Neue Versionen werden beim Öffnen automatisch geladen, danach erscheint kurz „App aktualisiert“. Deine Daten bleiben dabei erhalten.
+Die App aktualisiert sich von selbst. Gibt es eine neue Version, erscheint unten der Hinweis **„Neue Version verfügbar – Neu laden“**. Einfach antippen – deine Daten bleiben dabei erhalten.
 
 ## Häufige Fragen
 
@@ -161,4 +160,4 @@ Die Regeln zu Pflichtstunden und Fernunterricht unterscheiden sich je nach Bunde
 
 ## Lizenzen
 
-Die App nutzt [pdf.js](https://github.com/mozilla/pdf.js) (Apache-Lizenz 2.0), [jsPDF](https://github.com/parallax/jsPDF) und [jsPDF-AutoTable](https://github.com/simonbengtsson/jsPDF-AutoTable) (MIT-Lizenz) sowie die Schrift [Barlow](https://github.com/jpt/barlow) (SIL Open Font License). Die Lizenztexte liegen im Ordner `vendor`.
+Die App nutzt [jsPDF](https://github.com/parallax/jsPDF) und [jsPDF-AutoTable](https://github.com/simonbengtsson/jsPDF-AutoTable) (MIT-Lizenz) sowie die Schrift [Barlow](https://github.com/jpt/barlow) (SIL Open Font License). Die Lizenztexte liegen im Ordner `vendor`.
